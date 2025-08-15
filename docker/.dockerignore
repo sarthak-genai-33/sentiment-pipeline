@@ -1,0 +1,12 @@
+artifacts/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+node_modules/

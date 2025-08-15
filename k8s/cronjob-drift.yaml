@@ -1,0 +1,38 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: drift-check
+  namespace: sentiment
+spec:
+  schedule: "*/30 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: drift
+              image: ghcr.io/owner/sentiment-train:latest
+              imagePullPolicy: IfNotPresent
+              command: ["python", "src/drift/check_and_retrain.py"]
+              env:
+                - name: ACCURACY_THRESHOLD
+                  value: "0.80"
+                - name: ARTIFACT_DIR
+                  value: "/artifacts"
+                - name: FEEDBACK_CSV
+                  value: "/data/feedback.csv"
+                - name: TRAIN_INPUT
+                  value: "/data/raw/sample_reviews.csv"
+              volumeMounts:
+                - name: artifacts
+                  mountPath: /artifacts
+                - name: data
+                  mountPath: /data
+          restartPolicy: OnFailure
+          volumes:
+            - name: artifacts
+              persistentVolumeClaim:
+                claimName: sentiment-artifacts-pvc
+            - name: data
+              persistentVolumeClaim:
+                claimName: sentiment-data-pvc
